@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phonk Lite Studio — Built by Ojus Wankhede using AI</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.all.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <!-- Persistent Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">
+          <span class="logo-pulse"></span>
+          <span class="logo-bars"><i></i><i></i><i></i><i></i></span>
+        </div>
+        <div class="brand-titles">
+          <div class="brand-title-row">
+            <h1>Phonk Lite Studio</h1>
+            <span class="watermark-badge" id="headerWatermarkBadge">Built by Ojus Wankhede using AI</span>
+          </div>
+          <p class="brand-subtitle">100% Client-Side WebAssembly &amp; Web Audio Phonk Workstation</p>
+        </div>
+      </div>
+
+      <nav class="header-nav" aria-label="Legal and runtime status">
+        <span class="coi-pill" id="coiStatusPill" title="Cross-Origin Isolation / Multi-Threaded WASM Status">WASM Engine Ready</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="headerPrivacyBtn" data-modal-open="privacyModal">Privacy Policy</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="headerTermsBtn" data-modal-open="termsModal">Terms of Use</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="studio-main">
+    <!-- Section 1: Audio / Video Upload & Output Length Mode -->
+    <section class="panel" id="uploadPanel" aria-labelledby="uploadHeading">
+      <div class="panel-header">
+        <span class="step-pill">01</span>
+        <div>
+          <h2 id="uploadHeading">Source Clip &amp; Output Length Mode</h2>
+          <p class="panel-desc">All decoding and DSP stay strictly inside your browser RAM — zero files leave your device.</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="loadDemoHookBtn" title="Generate a synthetic speech-like &amp; melodic test clip locally">Load Synthetic Demo Hook</button>
+      </div>
+
+      <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Upload audio or video clip">
+        <input type="file" id="mediaFileInput" accept=".mp3,.wav,.m4a,.ogg,.mp4,audio/*,video/mp4" hidden />
+        <div class="drop-zone-content">
+          <div class="drop-icon" aria-hidden="true">&#9835;</div>
+          <div class="drop-text">
+            <strong>Drop MP3, WAV, M4A, OGG, or MP4 clip here</strong>
+            <span>or click to browse • Smooth chunked processing up to 100 MB (max 500 MB)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="banner banner-warning hidden" id="highRamBanner" role="status">
+        <strong>High-RAM Advisory:</strong> This file is between 100 MB and 500 MB. Processing runs in 30-second sliding chunks to protect stability, though peak browser memory usage may be elevated.
+      </div>
+      <div class="banner banner-error hidden" id="fileLimitBanner" role="alert"></div>
+
+      <div class="source-meta-bar hidden" id="sourceMetaBar">
+        <div class="meta-chip"><span class="meta-label">File</span><strong id="sourceFileName">—</strong></div>
+        <div class="meta-chip"><span class="meta-label">Size</span><strong id="sourceFileSize">—</strong></div>
+        <div class="meta-chip"><span class="meta-label">Duration</span><strong id="sourceDuration">—</strong></div>
+        <div class="meta-chip"><span class="meta-label">Sample Rate</span><strong id="sourceSampleRate">—</strong></div>
+      </div>
+
+      <!-- Interactive Waveform Preview & Manual Drag Region -->
+      <div class="waveform-box hidden" id="waveformBox">
+        <div class="waveform-toolbar">
+          <span class="waveform-title">Source Waveform &amp; Hook Window</span>
+          <span class="waveform-hint" id="waveformWindowReadout">Drag across waveform to set hook window</span>
+        </div>
+        <canvas id="sourceWaveformCanvas" width="960" height="128" aria-label="Interactive source waveform"></canvas>
+      </div>
+
+      <!-- Output Length Mode Selector -->
+      <div class="subsection">
+        <label class="field-label">Output Length Mode <span class="label-tag">Choose Before Generation</span></label>
+        <div class="length-mode-grid" role="radiogroup" aria-label="Output Length Mode">
+          <button type="button" class="length-card active" data-length-mode="full" id="lengthModeFullBtn" aria-pressed="true">
+            <div class="length-card-top">
+              <span class="length-badge">1:1 Exact</span>
+              <strong>Full-Length 1:1 Remix (Exact Original Duration)</strong>
+            </div>
+            <p>Preserves the exact sample duration of your uploaded audio from start to finish. Isolates the full vocal/melody track, locks to the Phonk BPM grid, anchors drops &amp; pre-drop stutters on your target word, and arranges dynamic breakdowns across the entire song.</p>
+          </button>
+
+          <button type="button" class="length-card" data-length-mode="short" id="lengthModeShortBtn" aria-pressed="false">
+            <div class="length-card-top">
+              <span class="length-badge badge-hot">~30–40s</span>
+              <strong>Short-Length Viral Cut (~30–40s High-Impact Edit)</strong>
+            </div>
+            <p>Creates a punchy, high-energy 30-to-40-second edit centred around your target hook: Intro &rarr; 1/8 to 1/16 Stutter Riser + 1-Beat Silence &rarr; Drop 1 &rarr; Breakdown &rarr; Drop 2.</p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Language Mode & Target Word Search -->
+    <section class="panel" id="languagePanel" aria-labelledby="languageHeading">
+      <div class="panel-header">
+        <span class="step-pill">02</span>
+        <div>
+          <h2 id="languageHeading">Language &amp; Hook Anchor</h2>
+          <p class="panel-desc">Local WebAssembly Whisper speech alignment with phonetic Devanagari-Latin matching or Manual Waveform Drag.</p>
+        </div>
+        <span class="detected-lang-badge hidden" id="detectedLangBadge">Detected: —</span>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field-group">
+          <label class="field-label" for="languageModeSelect">Language Mode (8 Modes)</label>
+          <select id="languageModeSelect" class="control-input">
+            <option value="auto">1. Auto-Detect Language</option>
+            <option value="mixed">2. All Mixed (Marathi + Hindi + English)</option>
+            <option value="mr-en">3. Marathi-English</option>
+            <option value="hi-en">4. Hinglish</option>
+            <option value="mr">5. Marathi</option>
+            <option value="hi">6. Hindi</option>
+            <option value="en">7. English</option>
+            <option value="manual">8. Manual Waveform Drag</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="targetWordInput">Target Hook Word / Phrase (Devanagari or Latin)</label>
+          <input type="text" id="targetWordInput" class="control-input" placeholder="e.g. नमस्कार, dhamaka, bhai, drop... (optional)" autocomplete="off" />
+        </div>
+      </div>
+
+      <p class="language-notice" id="indianLanguageNotice">Supported for word-search and Auto-Detect: Marathi, Hindi, English, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Punjabi, Urdu, Assamese, Nepali, Sanskrit, and Sindhi (including Hinglish and Marathi-English mixes). Odia, Konkani, Maithili, Dogri, Bodo, Manipuri, Santali, and Kashmiri are not supported by speech search — use Manual Waveform Drag for those languages or for non-verbal sounds.</p>
+
+      <!-- One-Time Whisper Model Download Progress Bar -->
+      <div class="progress-card hidden" id="whisperProgressCard">
+        <div class="progress-row">
+          <span id="whisperProgressLabel">Preparing Whisper-Base (q8 WASM) local IndexedDB cache...</span>
+          <strong id="whisperProgressPct">0%</strong>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="whisperProgressFill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="transcript-preview hidden" id="transcriptPreview">
+        <span class="meta-label">Speech Alignment</span>
+        <p id="transcriptText"></p>
+      </div>
+    </section>
+
+    <!-- Section 3: Four Phonk Generation Modes -->
+    <section class="panel" id="stylePanel" aria-labelledby="styleHeading">
+      <div class="panel-header">
+        <span class="step-pill">03</span>
+        <div>
+          <h2 id="styleHeading">Phonk Generation Style</h2>
+          <p class="panel-desc">Procedural 808 bass, 808 cowbell, kick, and snare synthesis — zero external sample packs.</p>
+        </div>
+      </div>
+
+      <div class="style-cards-grid" id="styleCardsGrid" role="radiogroup" aria-label="Phonk Generation Mode">
+        <!-- Populated from styles.json with immediate static fallback -->
+      </div>
+
+      <div class="adaptive-telemetry hidden" id="adaptiveTelemetry">
+        <span class="meta-label">Auto-Adaptive AI Analysis</span>
+        <div class="adaptive-chips" id="adaptiveChips"></div>
+      </div>
+
+      <!-- Mode 4: Custom User Style Studio -->
+      <div class="custom-studio-box hidden" id="customStyleStudio">
+        <div class="custom-studio-header">
+          <h3>Custom User Style Studio (Saved Locally in Browser)</h3>
+          <div class="custom-preset-actions">
+            <select id="savedPresetsSelect" class="control-input control-sm" aria-label="Saved Custom Presets">
+              <option value="">-- Select Saved Preset --</option>
+            </select>
+            <input type="text" id="customPresetNameInput" class="control-input control-sm" placeholder="Preset name..." />
+            <button type="button" class="btn btn-primary btn-sm" id="saveCustomPresetBtn">Save Preset</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="deleteCustomPresetBtn">Delete</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="exportStyleJsonBtn">Export Style JSON</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="importStyleJsonBtn">Import Style JSON</button>
+            <input type="file" id="importStyleJsonInput" accept=".json,application/json" hidden />
+          </div>
+        </div>
+
+        <div class="custom-controls-grid">
+          <div class="control-cell">
+            <label for="customBpmRange">BPM: <strong id="customBpmVal">140</strong></label>
+            <input type="range" id="customBpmRange" min="120" max="165" step="1" value="140" />
+          </div>
+          <div class="control-cell">
+            <label for="customDrumSelect">Drum Pattern</label>
+            <select id="customDrumSelect" class="control-input">
+              <option value="tamborzao">Tamborzão Bounce</option>
+              <option value="hardtekk">Hardtekk 4x4</option>
+              <option value="halftime_trap">Half-Time Trap</option>
+            </select>
+          </div>
+          <div class="control-cell">
+            <label for="customPitchRange">Vocal Pitch: <strong id="customPitchVal">-2</strong> st</label>
+            <input type="range" id="customPitchRange" min="-6" max="6" step="1" value="-2" />
+          </div>
+          <div class="control-cell">
+            <label for="customVocalFilterSelect">Vocal Filter</label>
+            <select id="customVocalFilterSelect" class="control-input">
+              <option value="clean">Clean</option>
+              <option value="telephone">Telephone Band-Pass</option>
+              <option value="dark_lowpass">Dark Low-Pass</option>
+            </select>
+          </div>
+          <div class="control-cell">
+            <label for="customStutterSelect">Stutter Rhythm</label>
+            <select id="customStutterSelect" class="control-input">
+              <option value="1/4">1/4</option>
+              <option value="1/8">1/8</option>
+              <option value="1/16" selected>1/16</option>
+              <option value="triplet">Triplet</option>
+              <option value="off">Off</option>
+            </select>
+          </div>
+          <div class="control-cell">
+            <label for="customCowbellSelect">Cowbell Pattern</label>
+            <select id="customCowbellSelect" class="control-input">
+              <option value="auto_melodic">Auto-Melodic Sync</option>
+              <option value="phrygian_riff">Phrygian Riff</option>
+              <option value="offbeat_stab">Off-Beat Stab</option>
+              <option value="muted">Muted</option>
+            </select>
+          </div>
+          <div class="control-cell">
+            <label for="customBassDriveRange">Bass Drive: <strong id="customBassDriveVal">70%</strong></label>
+            <input type="range" id="customBassDriveRange" min="0" max="100" step="1" value="70" />
+          </div>
+          <div class="control-cell">
+            <label for="customSidechainRange">Sidechain Depth: <strong id="customSidechainVal">70%</strong></label>
+            <input type="range" id="customSidechainRange" min="0" max="100" step="1" value="70" />
+          </div>
+        </div>
+        <p class="status-note hidden" id="customPresetStatus"></p>
+      </div>
+
+      <div class="generate-bar">
+        <button type="button" class="btn btn-generate" id="generateTrackBtn" disabled>
+          <span class="btn-glow"></span>
+          <span>Generate Phonk Track</span>
+        </button>
+        <div class="dsp-progress-box hidden" id="dspProgressBox">
+          <div class="progress-row">
+            <span id="dspProgressLabel">Initialising DSP Worker...</span>
+            <strong id="dspProgressPct">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill accent-cyan" id="dspProgressFill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Preview-First Track Ready Card (Editor Hidden Until Requested) -->
+    <section class="panel track-ready-panel hidden" id="trackReadyPanel" aria-labelledby="trackReadyHeading">
+      <div class="panel-header">
+        <span class="step-pill pill-ready">&#10003;</span>
+        <div>
+          <h2 id="trackReadyHeading">Track Ready Preview</h2>
+          <p class="panel-desc" id="trackReadySubtitle">Mastered locally to target LUFS &amp; true-peak ceiling.</p>
+        </div>
+        <span class="mode-summary-pill" id="trackReadyModeBadge">Mode 1</span>
+      </div>
+
+      <!-- Built-In Interactive Audio Player -->
+      <div class="player-card">
+        <button type="button" class="btn-play-circle" id="previewPlayPauseBtn" aria-label="Play or Pause Track">
+          <span id="previewPlayIcon">&#9654;</span>
+        </button>
+        <div class="player-scrub-area">
+          <canvas id="outputWaveformCanvas" width="820" height="68" aria-label="Rendered output waveform"></canvas>
+          <div class="scrub-controls">
+            <input type="range" id="previewSeekBar" min="0" max="1000" value="0" aria-label="Seek track position" />
+            <div class="time-readout"><span id="previewCurrentTime">00:00</span> / <span id="previewTotalTime">00:00</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Output Metrics Bar -->
+      <div class="metrics-bar" id="liveMetricsBar">
+        <div class="metric-item"><span class="metric-label">Exact Duration</span><strong id="metricDuration">—</strong></div>
+        <div class="metric-item"><span class="metric-label">Detected Root Key</span><strong id="metricKey">—</strong></div>
+        <div class="metric-item"><span class="metric-label">Active BPM</span><strong id="metricBpm">—</strong></div>
+        <div class="metric-item"><span class="metric-label">Hook Drop Window</span><strong id="metricHookWindow">—</strong></div>
+        <div class="metric-item"><span class="metric-label">Language</span><strong id="metricLanguage">—</strong></div>
+        <div class="metric-item"><span class="metric-label">Loudness / Peak</span><strong id="metricLoudness">—</strong></div>
+      </div>
+
+      <!-- Direct Downloads & Edit Toggle -->
+      <div class="ready-actions-row">
+        <button type="button" class="btn btn-primary" id="downloadWavBtn">Download Lossless WAV (44.1 kHz / 16-bit)</button>
+        <button type="button" class="btn btn-accent" id="downloadMp3Btn">Download Shareable MP3 (320 kbps)</button>
+        <button type="button" class="btn btn-secondary" id="toggleStudioEditorBtn" aria-expanded="false" aria-controls="studioEditorPanel">Edit Track in Studio</button>
+      </div>
+    </section>
+
+    <!-- Section 5: On-Demand Interactive Multi-Track Studio Editor (Hidden By Default) -->
+    <section class="panel studio-editor-panel hidden" id="studioEditorPanel" aria-labelledby="studioEditorHeading">
+      <div class="panel-header">
+        <span class="step-pill">FX</span>
+        <div>
+          <h2 id="studioEditorHeading">Multi-Track Studio Editor</h2>
+          <p class="panel-desc">Fine-tune chop timing, stutter risers, arrangement blocks, stem faders, and master FX.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="reRenderEditedBtn">Re-Render &amp; Download Edited Track</button>
+      </div>
+
+      <div class="editor-grid">
+        <!-- Trim & Timing -->
+        <div class="editor-card">
+          <h3>Hook Chop &amp; Rhythm</h3>
+          <div class="control-cell">
+            <label for="chopStartMsRange">Chop Start Trim: <strong id="chopStartMsVal">0 ms</strong></label>
+            <input type="range" id="chopStartMsRange" min="0" max="10000" step="10" value="0" />
+          </div>
+          <div class="control-cell">
+            <label for="chopEndMsRange">Chop End Trim: <strong id="chopEndMsVal">2500 ms</strong></label>
+            <input type="range" id="chopEndMsRange" min="200" max="15000" step="10" value="2500" />
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="liveChopPreviewBtn">Live Preview Chop Window</button>
+
+          <div class="control-cell">
+            <label for="editorStutterSelect">Pre-Drop Stutter Rhythm</label>
+            <select id="editorStutterSelect" class="control-input">
+              <option value="1/4">1/4</option>
+              <option value="1/8">1/8</option>
+              <option value="1/16">1/16</option>
+              <option value="triplet">Triplet</option>
+              <option value="off">Off</option>
+            </select>
+          </div>
+          <label class="toggle-check">
+            <input type="checkbox" id="editorPitchRiserToggle" checked />
+            <span>Enable Pre-Drop Pitch Riser</span>
+          </label>
+        </div>
+
+        <!-- Live BPM, Pitch & Arrangement Sections -->
+        <div class="editor-card">
+          <h3>Tempo, Pitch &amp; Arrangement</h3>
+          <div class="control-cell">
+            <label for="editorBpmRange">Live BPM: <strong id="editorBpmVal">145</strong></label>
+            <input type="range" id="editorBpmRange" min="120" max="165" step="1" value="145" />
+          </div>
+          <div class="control-cell">
+            <label for="editorPitchRange">Vocal Pitch: <strong id="editorPitchVal">0</strong> semitones</label>
+            <input type="range" id="editorPitchRange" min="-6" max="6" step="1" value="0" />
+          </div>
+
+          <div class="section-toggles-group">
+            <span class="field-label">Arrangement Sections</span>
+            <div class="section-toggles">
+              <label class="section-chip"><input type="checkbox" class="arr-section-toggle" value="intro" checked /><span>Intro</span></label>
+              <label class="section-chip"><input type="checkbox" class="arr-section-toggle" value="stutter_build" checked /><span>Stutter Build</span></label>
+              <label class="section-chip"><input type="checkbox" class="arr-section-toggle" value="drop1" checked /><span>Drop 1</span></label>
+              <label class="section-chip"><input type="checkbox" class="arr-section-toggle" value="breakdown" checked /><span>Breakdown</span></label>
+              <label class="section-chip"><input type="checkbox" class="arr-section-toggle" value="drop2" checked /><span>Drop 2</span></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4-Channel Stem Mixer -->
+        <div class="editor-card">
+          <h3>4-Channel Stem Mixer</h3>
+          <div class="stem-mixer-grid">
+            <div class="stem-channel" data-stem="vocals">
+              <div class="stem-top"><strong>Vocals</strong><span class="stem-db" id="stemVal_vocals">100%</span></div>
+              <input type="range" class="stem-fader" id="stemFader_vocals" min="0" max="150" value="100" />
+              <div class="stem-btns">
+                <button type="button" class="btn-ms stem-mute" data-stem="vocals" aria-pressed="false">M</button>
+                <button type="button" class="btn-ms stem-solo" data-stem="vocals" aria-pressed="false">S</button>
+              </div>
+            </div>
+
+            <div class="stem-channel" data-stem="drums">
+              <div class="stem-top"><strong>Drums</strong><span class="stem-db" id="stemVal_drums">100%</span></div>
+              <input type="range" class="stem-fader" id="stemFader_drums" min="0" max="150" value="100" />
+              <div class="stem-btns">
+                <button type="button" class="btn-ms stem-mute" data-stem="drums" aria-pressed="false">M</button>
+                <button type="button" class="btn-ms stem-solo" data-stem="drums" aria-pressed="false">S</button>
+              </div>
+            </div>
+
+            <div class="stem-channel" data-stem="bass808">
+              <div class="stem-top"><strong>808 Bass</strong><span class="stem-db" id="stemVal_bass808">100%</span></div>
+              <input type="range" class="stem-fader" id="stemFader_bass808" min="0" max="150" value="100" />
+              <div class="stem-btns">
+                <button type="button" class="btn-ms stem-mute" data-stem="bass808" aria-pressed="false">M</button>
+                <button type="button" class="btn-ms stem-solo" data-stem="bass808" aria-pressed="false">S</button>
+              </div>
+            </div>
+
+            <div class="stem-channel" data-stem="cowbell">
+              <div class="stem-top"><strong>Cowbell</strong><span class="stem-db" id="stemVal_cowbell">100%</span></div>
+              <input type="range" class="stem-fader" id="stemFader_cowbell" min="0" max="150" value="100" />
+              <div class="stem-btns">
+                <button type="button" class="btn-ms stem-mute" data-stem="cowbell" aria-pressed="false">M</button>
+                <button type="button" class="btn-ms stem-solo" data-stem="cowbell" aria-pressed="false">S</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Master FX -->
+        <div class="editor-card">
+          <h3>Master Bus FX</h3>
+          <div class="control-cell">
+            <label for="fxOverdriveRange">Overdrive: <strong id="fxOverdriveVal">75%</strong></label>
+            <input type="range" id="fxOverdriveRange" min="0" max="100" step="1" value="75" />
+          </div>
+          <div class="control-cell">
+            <label for="fxSidechainRange">Sidechain Ducking: <strong id="fxSidechainVal">75%</strong></label>
+            <input type="range" id="fxSidechainRange" min="0" max="100" step="1" value="75" />
+          </div>
+          <div class="control-cell">
+            <label for="fxReverbRange">Room Reverb: <strong id="fxReverbVal">20%</strong></label>
+            <input type="range" id="fxReverbRange" min="0" max="100" step="1" value="20" />
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Persistent Footer Bar -->
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <strong>Phonk Lite Studio</strong>
+        <span class="footer-divider">&bull;</span>
+        <span class="footer-watermark">Built by Ojus Wankhede using AI</span>
+      </div>
+      <div class="footer-links">
+        <button type="button" class="btn btn-ghost btn-sm" id="footerPrivacyBtn" data-modal-open="privacyModal">Privacy Policy</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="footerTermsBtn" data-modal-open="termsModal">Terms of Use</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Bottom-Right Corner Watermark -->
+  <div class="floating-watermark" id="floatingCornerWatermark" aria-hidden="false">
+    Built by Ojus Wankhede using AI
+  </div>
+
+  <!-- Privacy Policy Modal -->
+  <div class="modal-backdrop hidden" id="privacyModal" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="privacyModalTitle">Privacy Policy — Phonk Lite Studio</h2>
+        <button type="button" class="modal-close" data-modal-close="privacyModal" aria-label="Close Privacy Policy">&times;</button>
+      </div>
+      <div class="modal-body">
+        <ol class="legal-list">
+          <li><strong>Zero Personal Data Collection:</strong> No names, emails, IP addresses, device fingerprints, analytics, or tracking cookies are collected or transmitted.</li>
+          <li><strong>100% On-Device Browser Processing:</strong> All uploaded audio and video files stay strictly inside the visitor's local browser RAM; zero audio files, transcripts, or generated tracks ever leave the user's device or touch any external server.</li>
+          <li><strong>Local Device Cache Only:</strong> Only the quantised AI speech model (<code>IndexedDB</code>) and user-created custom presets (<code>localStorage</code>) are stored locally on the visitor's own device and can be cleared anytime.</li>
+          <li><strong>Zero Third-Party Ads or Trackers:</strong> No advertising pixels or external data brokers are used.</li>
+        </ol>
+        <div class="modal-actions-inline">
+          <button type="button" class="btn btn-secondary btn-sm" id="clearLocalCacheBtn">Clear Local Presets &amp; Model Cache</button>
+          <span class="status-note" id="clearCacheStatus"></span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span class="modal-watermark">Built by Ojus Wankhede using AI</span>
+        <button type="button" class="btn btn-primary btn-sm" data-modal-close="privacyModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Terms of Use Modal -->
+  <div class="modal-backdrop hidden" id="termsModal" role="dialog" aria-modal="true" aria-labelledby="termsModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="termsModalTitle">Terms of Use — Phonk Lite Studio</h2>
+        <button type="button" class="modal-close" data-modal-close="termsModal" aria-label="Close Terms of Use">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>Phonk Lite Studio operates purely as a client-side audio processing tool running inside your browser.</p>
+        <p>Users are solely responsible for ensuring they hold the necessary rights, licences, or permission for any audio or video material they process, transform, or export using this application.</p>
+        <p>All drum, bass, and cowbell elements generated by the studio are synthesised procedurally on your device and provided under the repository's MIT Licence.</p>
+      </div>
+      <div class="modal-footer">
+        <span class="modal-watermark">Built by Ojus Wankhede using AI</span>
+        <button type="button" class="btn btn-primary btn-sm" data-modal-close="termsModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

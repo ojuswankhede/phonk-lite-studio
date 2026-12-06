@@ -1,0 +1,108 @@
+{
+  "version": "1.0.0",
+  "modes": [
+    {
+      "id": "mode1",
+      "name": "Desi Ad-Jingle Bounce (Tamborzão Montagem)",
+      "shortName": "Desi Ad-Jingle Bounce",
+      "badge": "145 BPM • Montagem",
+      "hint": "Fast 145 BPM Baile Funk bounce with sharp syllable stutters, telephone EQ (300 Hz–3.5 kHz), and heavy square-clipped 808s — ideal for viral ad jingles, public announcements, and punchy dialogues.",
+      "defaults": {
+        "bpm": 145,
+        "drumPattern": "tamborzao",
+        "vocalPitch": 0,
+        "vocalFilter": "telephone",
+        "stutterRhythm": "1/16",
+        "cowbellPattern": "offbeat_stab",
+        "bassDrive": 0.85,
+        "sidechainDepth": 0.78,
+        "reverbMix": 0.14,
+        "pitchRiser": true
+      }
+    },
+    {
+      "id": "mode2",
+      "name": "Nostalgia Melodic Hardtekk (Cowbell Lead)",
+      "shortName": "Nostalgia Hardtekk",
+      "badge": "138 BPM • Cowbell Lead",
+      "hint": "138 BPM driving four-on-the-floor kick with -3 semitone vocal pitch shift, atmospheric reverb, and key-locked 808 cowbell melodies — ideal for retro themes, cartoon intros, and nostalgic hooks.",
+      "defaults": {
+        "bpm": 138,
+        "drumPattern": "hardtekk",
+        "vocalPitch": -3,
+        "vocalFilter": "clean",
+        "stutterRhythm": "1/8",
+        "cowbellPattern": "auto_melodic",
+        "bassDrive": 0.65,
+        "sidechainDepth": 0.72,
+        "reverbMix": 0.34,
+        "pitchRiser": true
+      }
+    },
+    {
+      "id": "mode3",
+      "name": "Auto-Adaptive AI Style",
+      "shortName": "Auto-Adaptive AI",
+      "badge": "Adaptive DSP",
+      "hint": "Analyses your clip's melodic stability, syllable transient peaks, spectral brightness, and dynamic crest factor to synthesise bespoke BPM, stutter cadence (triplet vs. 1/16th), cowbell harmony, and distortion automatically.",
+      "defaults": {
+        "bpm": 142,
+        "drumPattern": "tamborzao",
+        "vocalPitch": -1,
+        "vocalFilter": "clean",
+        "stutterRhythm": "triplet",
+        "cowbellPattern": "phrygian_riff",
+        "bassDrive": 0.72,
+        "sidechainDepth": 0.75,
+        "reverbMix": 0.22,
+        "pitchRiser": true
+      }
+    },
+    {
+      "id": "mode4",
+      "name": "Custom User Style Studio",
+      "shortName": "Custom Style Studio",
+      "badge": "User Presets",
+      "hint": "Create, name, save, edit, export, and import your own custom Phonk presets locally.",
+      "defaults": {
+        "bpm": 140,
+        "drumPattern": "tamborzao",
+        "vocalPitch": -2,
+        "vocalFilter": "clean",
+        "stutterRhythm": "1/16",
+        "cowbellPattern": "auto_melodic",
+        "bassDrive": 0.70,
+        "sidechainDepth": 0.70,
+        "reverbMix": 0.20,
+        "pitchRiser": true
+      }
+    }
+  ],
+  "options": {
+    "bpm": { "min": 120, "max": 165, "step": 1 },
+    "vocalPitch": { "min": -6, "max": 6, "step": 1 },
+    "drumPatterns": [
+      { "id": "tamborzao", "label": "Tamborzão Bounce" },
+      { "id": "hardtekk", "label": "Hardtekk 4x4" },
+      { "id": "halftime_trap", "label": "Half-Time Trap" }
+    ],
+    "vocalFilters": [
+      { "id": "clean", "label": "Clean" },
+      { "id": "telephone", "label": "Telephone Band-Pass" },
+      { "id": "dark_lowpass", "label": "Dark Low-Pass" }
+    ],
+    "stutterRhythms": [
+      { "id": "1/4", "label": "1/4" },
+      { "id": "1/8", "label": "1/8" },
+      { "id": "1/16", "label": "1/16" },
+      { "id": "triplet", "label": "Triplet" },
+      { "id": "off", "label": "Off" }
+    ],
+    "cowbellPatterns": [
+      { "id": "auto_melodic", "label": "Auto-Melodic Sync" },
+      { "id": "phrygian_riff", "label": "Phrygian Riff" },
+      { "id": "offbeat_stab", "label": "Off-Beat Stab" },
+      { "id": "muted", "label": "Muted" }
+    ]
+  }
+}
