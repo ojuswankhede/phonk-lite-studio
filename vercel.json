@@ -63,7 +63,7 @@
   "rewrites": [
     {
       "source": "/((?!index\\.html|style\\.css|app\\.js|dsp-worker\\.js|styles\\.json|robots\\.txt|_vercel/|vercel\\.json|README\\.md|LICENSE).*)",
-      "destination": "/index.html"
+      "destination": "/"
     }
   ]
 }
