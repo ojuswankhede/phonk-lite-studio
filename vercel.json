@@ -4,6 +4,33 @@
   "trailingSlash": false,
   "headers": [
     {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/_next/static/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/((?!_vercel/).*)\\.(js|css|woff2|svg|png|webp|jpg|jpeg|gif|ico)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
       "source": "/(.*)",
       "headers": [
         {
@@ -13,13 +40,29 @@
         {
           "key": "Cross-Origin-Embedder-Policy",
           "value": "require-corp"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
         }
       ]
     }
   ],
   "rewrites": [
     {
-      "source": "/((?!index\\.html|style\\.css|app\\.js|dsp-worker\\.js|styles\\.json|vercel\\.json|README\\.md|LICENSE).*)",
+      "source": "/((?!index\\.html|style\\.css|app\\.js|dsp-worker\\.js|styles\\.json|robots\\.txt|_vercel/|vercel\\.json|README\\.md|LICENSE).*)",
       "destination": "/index.html"
     }
   ]
